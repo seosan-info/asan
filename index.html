@@ -1294,6 +1294,11 @@ body.lock{overflow:hidden}
 .railst li p{margin:5px 0 4px;font-size:12.8px;color:var(--ink2)}
 .railst li a{font-size:12px;font-weight:800;color:var(--green)}
 .brtab .xr{width:72px;text-align:right}
+/* 아산: 할인 지점 행이 좁은 화면에서 넘치지 않게 */
+.brlist li{min-width:0}
+.brlist .bn{overflow-wrap:anywhere;word-break:keep-all}
+.brlist .bh{white-space:normal;text-align:right}
+@media(max-width:560px){.brlist .blm{flex-basis:100%;margin-left:0}}
 .brtab .xvia{display:block;font-weight:600;color:var(--muted);font-size:11.4px;margin-top:2px}
 </style>
 </head>
@@ -2956,23 +2961,23 @@ updateFavButtons();
    · 정류장·노선 정류장 목록은 브라우저에 캐시하고, 30초마다 자동 갱신한다. */
 const NSTOP = {
   api: 'https://seosan-bus.aitalk-private.workers.dev/?path=',
-  key: 'seosancity_nearstop',
+  key: 'asan_nearstop',
   groups: [], gi: 0, dirs: [], lat: null, lng: null,
   busy: false, timer: null, at: null, note: '', auto: false, autoTried: false,
-  pickKey: 'seosancity_stop_sel',   /* 마지막으로 고른 정류장 */
+  pickKey: 'asan_stop_sel',   /* 마지막으로 고른 정류장 */
   mode: 'idle',                     /* idle | near(내 위치) | stop(고른 정류장) */
   sel: null, denied: false, all: null
 };
-const NS_DEF = { lat: 36.7845, lng: 126.4503 };   /* 아산 시내 중심(예천동) — 위치를 못 받을 때 */
-const NS_CITY = '34050';                          /* 아산시 TAGO cityCode — 도착정보·정류장 호출에 항상 붙인다 */
-const NS_DEF_LABEL = '아산 시내 중심(예천동)';
+const NS_DEF = { lat: 36.7898, lng: 127.0018 };   /* 아산시청(온양) — 위치를 못 받을 때 */
+const NS_CITY = '34040';                          /* 아산시 TAGO cityCode */
+const NS_DEF_LABEL = '아산 시내 중심(온양)';
 /* 주요 거점 칩 — 화면에는 알기 쉬운 이름을, 조회에는 TAGO 정류장 이름을 쓴다 */
 const NS_HUBS = [
-  { t:'아산공용버스터미널', ns:['아산공용버스터미널'] },
-  { t:'호수공원', ns:['호수공원'] },
-  { t:'아산의료원', ns:['아산의료원'] },
-  { t:'롯데마트', ns:['롯데마트'] },
-  { t:'1호광장', ns:['1호광장'] }
+  { t:'온양온천역', ns:['온양온천역'] },
+  { t:'아산터미널', ns:['종합터미널','시외버스터미널 건너'] },
+  { t:'탕정역', ns:['탕정역'] },
+  { t:'배방역', ns:['배방역'] },
+  { t:'신창역', ns:['신창역'] }
 ];
 const nsEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const nsPad = n => (n < 10 ? '0' : '') + n;
@@ -3017,7 +3022,7 @@ function nsEach(list, limit, fn){
 /* 아산시 정류장 전체(약 1,700곳) — 12시간 캐시 */
 function nsStops(){
   try {
-    const raw = localStorage.getItem('seosancity_stops_v1');
+    const raw = localStorage.getItem('asan_stops_v1');
     if (raw){
       const o = JSON.parse(raw);
       if (o && o.v && o.v.length && Date.now() - o.t < 12 * 3600 * 1000) return Promise.resolve(o.v);
@@ -3030,13 +3035,13 @@ function nsStops(){
       id: String(s.nodeid || ''), nm: String(s.nodenm || '').trim(), no: String(s.nodeno || ''),
       lat: Number(s.gpslati), lng: Number(s.gpslong)
     })).filter(s => s.id && s.nm && isFinite(s.lat) && isFinite(s.lng));
-    try { localStorage.setItem('seosancity_stops_v1', JSON.stringify({ t:Date.now(), v:v })); } catch(e){}
+    try { localStorage.setItem('asan_stops_v1', JSON.stringify({ t:Date.now(), v:v })); } catch(e){}
     return v;
   });
 }
 /* 노선 정류장 순서 — 6시간 캐시 */
 function nsRouteStops(rid){
-  const key = 'seosancity_rs_' + rid;
+  const key = 'asan_rs_' + rid;
   try {
     const raw = localStorage.getItem(key);
     if (raw){
