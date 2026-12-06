@@ -2676,7 +2676,8 @@ function isOpenNow(p){
   }
   return false;
 }
-function openCount(){ return ALL.filter(o => (o.cat === 'clinic' || o.cat === 'pharm') && isOpenNow(o) === true).length; }
+const OPEN_CATS = { clinic:['clinic','pharm'], mart:['mart'], park:['park'] };
+function openCount(tier){ const cats = OPEN_CATS[tier] || OPEN_CATS.clinic; return ALL.filter(o => cats.indexOf(o.cat) > -1 && isOpenNow(o) === true).length; }
 
 /* ── 홈 화면에 추가 (PWA) ── */
 let deferredPrompt = null;
@@ -2894,8 +2895,8 @@ function addFavChips(){
   if (!row) return;
   const mk = (id, label, n, on) => '<button type="button" data-sub="' + id + '" aria-pressed="' + on + '" aria-selected="' + on + '">'
     + '<span class="lbl">' + label + '</span><span class="n">' + n + '</span></button>';
-  if (state.tier === 'clinic'){
-    const oc = openCount();
+  if (OPEN_CATS[state.tier]){
+    const oc = openCount(state.tier);
     if (oc > 0 && !row.querySelector('[data-sub="opennow"]'))
       row.insertAdjacentHTML('afterbegin', mk('opennow', '🟢 지금 문 연 곳', oc, state.sub === 'opennow'));
   }
