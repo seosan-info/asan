@@ -1,7 +1,7 @@
 # 아산 생활정보
 
 충남 아산시(온양·배방·탕정·음봉·둔포·신창 등) 생활정보를 한 장에 모은 정적 사이트입니다.
-https://seosan-info.github.io/asan/
+https://today-local.com/asan/
 
 ## 수록 (2026-12-05 기준)
 
